@@ -1,0 +1,26 @@
+; Манифест аддона. Тот же файл кладётся в корень пакета (zip) каждой версии.
+; Формат и поля: wiki/doc/plugins/manifest.md. Комментарий - от ";" или "//" до конца строки.
+; План аддона: plans/addons_gwd_wave/spec.md (подраздел А4, папка воркспейса plans).
+;
+; gwd_inventory_sorting - сортировка и вкладки инвентаря: вкладки-фильтры над рюкзаком (оружие, броня, патроны, еда,
+; медицина, артефакты, прочее, избранное, хлам), режим сортировки (тип, вес, цена, имя), пометки «хлам» / «избранное»
+; в меню предмета. Работает через реестр раскладки базы (addons.register_inventory_arranger) и перезаливку мешков
+; (addons.inventory_reload) - нужен движок с CUIActorMenu:reload_lists, на старом движке работают только пометки.
+; Пометки публикуются для других аддонов: addons.import("gwd_inventory_sorting"). Файлы базы аддон не заменяет.
+
+[addon]
+id       = gwd_inventory_sorting  ; = имя репо: a-z 0-9 _, до 64 символов; префикс gwd_ - аддоны команды
+version  = 0.1.0                  ; MAJOR.MINOR.PATCH; релиз этой версии - тег v0.1.0
+type     = script                 ; content | graphics | audio | script | ui | localization | library | location
+api_min  = 0.1.0                  ; версия API аддонов, под которую написан КОД аддона
+; depends      =                  ; зависимостей нет
+; load_after   =
+
+; Опасные возможности Lua-кода. Аддону они не нужны.
+[capabilities]
+; fs_write
+; ffi
+; os_exec
+
+[lua]                             ; Lua-часть, которую движок запускает сам
+entry = gwd_inventory_sorting_main ; gamedata\scripts\gwd_inventory_sorting_main.script: on_load(ctx), on_game_start(), on_unload(ctx)

@@ -1,0 +1,230 @@
+-- gwd_inventory_sorting_ui - the tab panels of the inventory window: vertical columns of icon buttons.
+--
+-- The actor column stands in the gap between the slots of the actor and the bag (tabs: all, weapons, armour ...
+-- favorites, junk; the last button - the sort mode). In a trade and in a corpse / box search a second column stands in
+-- the gap between the partner list and the slots: the same tabs for the partner list (its own tab, see
+-- gwd_inventory_sorting_filters get_tab / set_tab with side "partner"), no sort button (the sort mode is one for both
+-- lists). In a trade its favourites / junk buttons are hidden: the goods of a trader carry no marks.
+--
+-- A panel is a CUIScriptWnd (layout - configs\ui\gwd_inventory_sorting.xml, 4:3, and gwd_inventory_sorting_16.xml,
+-- 16:9: gwd_isort_panel - the actor column, gwd_isort_partner - the partner column; icons - textures\ui\gwd_isort\*,
+-- tooltips - the hint attribute of the buttons) attached as a child to the window of the inventory
+-- (ActorMenu.get_actor_menu():AttachChild). A click changes the tab / the sort mode and asks the base to fill the bags
+-- again (addons.inventory_reload); the arranger (gwd_inventory_sorting_filters.arrange) does the rest.
+--
+-- The panels exist only on an engine that can fill the bags again (CUIActorMenu:reload_lists): on an older one nothing
+-- is attached, the marks of the items still work. They are made and attached on every open of the window (the actor
+-- column in the modes inventory, trade and dead body, the partner column in trade and dead body) and taken off on every
+-- mode change (the mode 0 and the upgrade mode too): the UI reset of the engine makes the window of the inventory again
+-- while the actor lives, so no reference to a panel is kept between two opens (the tabs and the sort mode are kept in
+-- gwd_inventory_sorting_filters). The window owns the panels (SetAutoDelete) and deletes them when they are detached;
+-- forget() drops the references when the actor is destroyed, shutdown() detaches them (addon_reload).
+-- Logs: utils.debug, lines start with [addon:gwd_inventory_sorting].
+
+local ADDON_ID = "gwd_inventory_sorting"
+local XML_FILE = "gwd_inventory_sorting.xml"
+
+-- The modes of the window (actor_menu_mode_changed)
+local MODE_INVENTORY, MODE_TRADE, MODE_DEAD_BODY = 1, 2, 4
+
+-- The tabs that need the marks: hidden in the partner column of a trade
+local MARK_TABS = {fav = true, junk = true}
+
+local filters = gwd_inventory_sorting_filters
+
+local panels = {} -- side ("actor" | "partner") -> the attached window
+local warned_old_engine = false
+
+local function log(fmt, ...)
+  utils.debug("[addon:" .. ADDON_ID .. "] " .. fmt, ...)
+end
+
+-- The window can fill the bags again (a newer engine) and the base has the function
+function engine_ready()
+  if type(addons.inventory_reload) ~= "function" then
+    return false
+  end
+  local menu = ActorMenu.get_actor_menu()
+  return menu ~= nil and menu.reload_lists ~= nil
+end
+
+local function reload()
+  if type(addons.inventory_reload) == "function" then
+    addons.inventory_reload()
+  end
+end
+
+class "gwd_isort_panel"(CUIScriptWnd)
+
+-- side: "actor" | "partner"; mode: the mode of the window (the partner column of a trade has no mark tabs)
+function gwd_isort_panel:__init(side, mode)
+  super()
+  self:SetAutoDelete(true)
+  self:Enable(true)
+  self.side = side
+  self.mode = mode
+
+  local xml = CScriptXmlInit()
+  xml:ParseFile(XML_FILE)
+  -- the place and the size of the panel are in the XML (the bags of the actor menu have other places in 4:3 and 16:9)
+  local root = side == "partner" and "gwd_isort_partner" or "gwd_isort_panel"
+  xml:InitWindow(root, 0, self)
+
+  self.buttons = {}
+  for i = 1, #filters.TABS do
+    local id = filters.TABS[i]
+    local name = "tab_" .. id
+    local btn = xml:Init3tButton(root .. ":" .. name, self)
+    self:Register(btn, name)
+    -- the closure keeps the tab id and the side (the same way gw_notify and gwd_pda_hacking do it)
+    self:AddCallback(name, ui_events.BUTTON_CLICKED, function()
+      on_tab_click(id, side)
+    end, self)
+    if side == "partner" and mode == MODE_TRADE and MARK_TABS[id] then
+      btn:Show(false)
+    end
+    self.buttons[id] = btn
+  end
+  -- one button per sort mode at the same place: the one of the current mode is shown, a click goes to the next mode
+  -- (the actor column only: the sort mode is one for both lists)
+  self.sort_buttons = {}
+  if side ~= "partner" then
+    for i = 1, #filters.SORT_MODES do
+      local sort_mode = filters.SORT_MODES[i]
+      local name = "btn_sort_" .. sort_mode
+      local btn = xml:Init3tButton(root .. ":" .. name, self)
+      self:Register(btn, name)
+      self:AddCallback(name, ui_events.BUTTON_CLICKED, function()
+        on_sort_click()
+      end, self)
+      self.sort_buttons[sort_mode] = btn
+    end
+  end
+  self:Layout()
+  self:Refresh()
+end
+
+-- The places of the buttons: one after another with the step of the XML (tab_all -> tab_weapons), the buttons of the
+-- kinds of weapons only with the option weapon_tabs. Off: they are hidden and the column is as before them - the other
+-- tabs and the sort button move up, the panel is shorter
+function gwd_isort_panel:Layout()
+  local all, weapons = self.buttons["all"], self.buttons["weapons"]
+  local y0 = all:GetWndPos().y
+  local step = weapons:GetWndPos().y - y0
+  local show_kinds = filters.weapon_tabs_on()
+  local n = 0
+  for i = 1, #filters.TABS do
+    local id = filters.TABS[i]
+    local btn = self.buttons[id]
+    if filters.WEAPON_TABS[id] and not show_kinds then
+      btn:Show(false)
+    else
+      btn:SetWndPos(vector2():set(btn:GetWndPos().x, y0 + n * step))
+      n = n + 1
+    end
+  end
+  for _, btn in pairs(self.sort_buttons) do
+    btn:SetWndPos(vector2():set(btn:GetWndPos().x, y0 + n * step))
+  end
+  if next(self.sort_buttons) then
+    n = n + 1
+  end
+  self:SetWndSize(vector2():set(self:GetWidth(), y0 + (n - 1) * step + all:GetHeight()))
+end
+
+function gwd_isort_panel:__finalize()
+end
+
+-- The state of the buttons from the current tab of the side and the sort mode: the current tab is pressed (disabled, its
+-- icon is the _d texture), only the button of the current sort mode is shown
+function gwd_isort_panel:Refresh()
+  local current = filters.get_tab(self.side)
+  for id, btn in pairs(self.buttons) do
+    btn:Enable(id ~= current)
+  end
+  local sort = filters.get_sort()
+  for sort_mode, btn in pairs(self.sort_buttons) do
+    btn:Show(sort_mode == sort)
+  end
+end
+
+function on_tab_click(id, side)
+  if filters.set_tab(id, side) then
+    local panel = panels[side or "actor"]
+    if panel then
+      panel:Refresh()
+    end
+    reload()
+  end
+end
+
+function on_sort_click()
+  filters.set_sort(filters.next_sort())
+  for _, panel in pairs(panels) do
+    panel:Refresh()
+  end
+  reload()
+end
+
+-- Takes the panels off the window of the inventory (the engine deletes them: SetAutoDelete). A panel is never kept
+-- between two opens: the UI reset of the engine (HUDManager) deletes and makes the window of the inventory again while
+-- the actor lives, a kept reference would hang. The mode 0 comes before the window is deleted
+local function detach()
+  local menu = ActorMenu.get_actor_menu()
+  for side, panel in pairs(panels) do
+    if menu then
+      menu:DetachChild(panel)
+    end
+    panels[side] = nil
+  end
+end
+
+-- Makes a panel and attaches it to the window of the inventory that is open now
+local function attach(menu, side, mode)
+  local panel = gwd_isort_panel(side, mode)
+  menu:AttachChild(panel)
+  -- a CUIDialogWnd is made hidden (m_bShowMe = false): attached as a child, it must be shown by hand
+  panel:Show(true)
+  panels[side] = panel
+end
+
+local function attach_all(mode)
+  if not engine_ready() then
+    if not warned_old_engine then
+      warned_old_engine = true
+      log("the engine has no CUIActorMenu:reload_lists: no tab panel, only the marks work")
+    end
+    return
+  end
+  local menu = ActorMenu.get_actor_menu()
+  if not menu then
+    return
+  end
+  attach(menu, "actor", mode)
+  if mode == MODE_TRADE or mode == MODE_DEAD_BODY then
+    attach(menu, "partner", mode)
+  end
+  log("the tab panels are attached to the actor menu (mode %s)", tostring(mode))
+end
+
+-- actor_menu_mode_changed: mode is the new mode of the window (0 closed, 1 inventory, 2 trade, 3 upgrade, 4 dead body).
+-- Every change starts from detached panels: the state of the tabs is in filters, not in the panels
+function on_mode(mode)
+  detach()
+  if (mode == MODE_INVENTORY or mode == MODE_TRADE or mode == MODE_DEAD_BODY) and filters.enabled() and
+    filters.opt("show_tabs") then
+    attach_all(mode)
+  end
+end
+
+-- The actor is destroyed (the level unloads): the window of the inventory takes the panels with itself, only the
+-- references are dropped - the engine objects are not touched
+function forget()
+  panels = {}
+end
+
+-- addon_reload / the end of the Lua state: take the panels off the window of the inventory
+function shutdown()
+  detach()
+  warned_old_engine = false
+end

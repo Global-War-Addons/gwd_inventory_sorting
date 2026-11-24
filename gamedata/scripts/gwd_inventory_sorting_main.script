@@ -1,0 +1,267 @@
+-- gwd_inventory_sorting_main - entry point of the gwd_inventory_sorting addon: tabs, sorting and marks of the inventory.
+--
+-- What the player gets: tabs under the bag of the inventory window (all, weapons, armor, ammo, food, medical, artefacts,
+-- misc, favourites, junk) and a button of the sort mode (type / weight / cost / name). In the item menu (right click)
+-- "Mark as junk" / "Mark as favourite" (and the way back). Favourites go first, junk goes last or is hidden (option).
+-- The same works for the partner bag in a trade and in a corpse / box search.
+--
+-- How: the arranger of the base (addons.register_inventory_arranger, gw_inventory_arrange.script) filters and orders the
+-- ids of a bag before the engine fills it; a tab / sort change asks the base to fill the bags again (addons.inventory_reload).
+-- Needs a build of the engine with CUIActorMenu:reload_lists; on an older one the arranger is never called, the tab
+-- panel is not made and only the marks (and their export) work.
+--
+-- Modules:
+--   gwd_inventory_sorting_main    - this one: the options tab, the item menu, the export, the subscriptions, on_unload;
+--   gwd_inventory_sorting_filters - the options values, categories, the tab, the sort mode, the arranger;
+--   gwd_inventory_sorting_marks   - the marks (junk / favourite) and the last tab in addons.state;
+--   gwd_inventory_sorting_ui      - the panel of the tabs (configs\ui\gwd_inventory_sorting.xml + _16.xml).
+-- Other addons read the marks: addons.import("gwd_inventory_sorting") -> is_junk(obj_or_id), is_fav(obj_or_id),
+-- set_junk(obj_or_id, flag, scope), set_fav(...), category(obj_or_id).
+--
+-- No files of the base are replaced or patched. Takes back in on_unload: the arranger, the item menu lines, the
+-- subscriptions, the panel. Logs: utils.debug, lines start with [addon:gwd_inventory_sorting].
+
+local ADDON_ID = "gwd_inventory_sorting"
+
+-- Options tab order (plans/addons_gwd_wave/_brief_wave4_api.md)
+local OPT_TAB_ORDER = 993
+-- The arranger goes before the default order (10000) of the arrangers of other addons
+local ARRANGER_ORDER = 5000
+
+-- The lines of the item menu: marks are for any item of the actor, a corpse and a box (not for the goods of a trader)
+local MENU_MODES = {"inventory", "trade", "dead_body"}
+local MENU_IDS = {
+  "gwd_inventory_sorting_junk_on", "gwd_inventory_sorting_junk_off", "gwd_inventory_sorting_fav_on",
+  "gwd_inventory_sorting_fav_off"
+}
+
+local filters = gwd_inventory_sorting_filters
+local marks = gwd_inventory_sorting_marks
+local ui = gwd_inventory_sorting_ui
+
+local subscribed = false
+
+local function log(fmt, ...)
+  utils.debug("[addon:" .. ADDON_ID .. "] " .. fmt, ...)
+end
+
+local function tr(id)
+  return game.translate_string(id)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Options
+------------------------------------------------------------------------------------------------------------------------
+
+local function register_options()
+  local OPT_TAB = filters.OPT_TAB
+  local function id(name)
+    return ADDON_ID .. "_" .. name
+  end
+  addons.options.register_tab({id = OPT_TAB, order = OPT_TAB_ORDER})
+  addons.options.register(OPT_TAB, {id = id("enabled"), typ = "check", default = filters.OPT.enabled.default})
+  addons.options.register(OPT_TAB, {id = id("show_tabs"), typ = "check", default = filters.OPT.show_tabs.default})
+  addons.options.register(OPT_TAB, {
+    id = id("sort_mode"), typ = "list", default = filters.OPT.sort_mode.default, list = filters.SORT_MODES
+  })
+  addons.options.register(OPT_TAB, {
+    id = id("favorites_first"), typ = "check", default = filters.OPT.favorites_first.default
+  })
+  addons.options.register(OPT_TAB, {id = id("hide_junk"), typ = "check", default = filters.OPT.hide_junk.default})
+  addons.options.register(OPT_TAB, {
+    id = id("remember_tab"), typ = "check", default = filters.OPT.remember_tab.default
+  })
+  addons.options.register(OPT_TAB, {
+    id = id("weapon_tabs"), typ = "check", default = filters.OPT.weapon_tabs.default
+  })
+  addons.options.register(OPT_TAB, {
+    id = id("mark_scope"), typ = "list", default = filters.OPT.mark_scope.default, list = {"item", "section"}
+  })
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The item menu
+------------------------------------------------------------------------------------------------------------------------
+
+local function reload()
+  if type(addons.inventory_reload) == "function" then
+    addons.inventory_reload()
+  end
+end
+
+-- Marks work on the items of the actor, of a corpse and of a box; not on the goods of a trader
+local function menu_ok(ctx)
+  return filters.enabled() and (ctx.mode ~= "trade" or ctx.side == "actor")
+end
+
+-- kind: "junk" | "fav"; flag: set or drop the mark
+local function mark(ctx, kind, flag)
+  local scope = filters.opt("mark_scope")
+  if kind == "junk" then
+    marks.set_junk(ctx.item, flag, scope)
+  else
+    marks.set_fav(ctx.item, flag, scope)
+  end
+  SetHudMsg(strformat(tr("st_gwd_isort_msg_" .. kind .. (flag and "_on" or "_off")), filters.item_name(ctx.section)), 4)
+  reload()
+end
+
+local function register_menus()
+  local function add(def)
+    def.modes = MENU_MODES
+    if not addons.register_item_menu(def) then
+      log("the item menu line [%s] is refused", def.id)
+    end
+  end
+  add({
+    id = MENU_IDS[1], text = "st_gwd_isort_mark_junk", order = 300,
+    condition = function(ctx)
+      return menu_ok(ctx) and not marks.junk_of(ctx.id, ctx.section)
+    end,
+    action = function(ctx)
+      mark(ctx, "junk", true)
+    end
+  })
+  add({
+    id = MENU_IDS[2], text = "st_gwd_isort_unmark_junk", order = 301,
+    condition = function(ctx)
+      return menu_ok(ctx) and marks.junk_of(ctx.id, ctx.section)
+    end,
+    action = function(ctx)
+      mark(ctx, "junk", false)
+    end
+  })
+  add({
+    id = MENU_IDS[3], text = "st_gwd_isort_mark_fav", order = 302,
+    condition = function(ctx)
+      return menu_ok(ctx) and not marks.fav_of(ctx.id, ctx.section)
+    end,
+    action = function(ctx)
+      mark(ctx, "fav", true)
+    end
+  })
+  add({
+    id = MENU_IDS[4], text = "st_gwd_isort_unmark_fav", order = 303,
+    condition = function(ctx)
+      return menu_ok(ctx) and marks.fav_of(ctx.id, ctx.section)
+    end,
+    action = function(ctx)
+      mark(ctx, "fav", false)
+    end
+  })
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Export for other addons (gwd_loot_tools reads the junk marks)
+------------------------------------------------------------------------------------------------------------------------
+
+local function register_export()
+  local function category(v)
+    local obj = v
+    if type(v) == "number" then
+      obj = level.object_by_id(v)
+    end
+    if obj == nil or type(obj.section) ~= "function" then
+      return nil
+    end
+    return filters.category_of(obj)
+  end
+  addons.export(nil, {
+    version = "1.0",
+    is_junk = function(v)
+      return marks.is_junk(v)
+    end,
+    is_fav = function(v)
+      return marks.is_fav(v)
+    end,
+    set_junk = function(v, flag, scope)
+      return marks.set_junk(v, flag, scope or "item")
+    end,
+    set_fav = function(v, flag, scope)
+      return marks.set_fav(v, flag, scope or "item")
+    end,
+    category = category
+  }, {version = "1.0"})
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Life cycle
+------------------------------------------------------------------------------------------------------------------------
+
+-- on_load runs in every Lua state (main menu included): only registrations here, no game yet
+function on_load(ctx)
+  log("on_load: version %s", ctx.version)
+  marks.init(ctx.id)
+  register_options()
+  if type(addons.register_inventory_arranger) == "function" then
+    addons.register_inventory_arranger({
+      id = filters.ARRANGER_ID, order = ARRANGER_ORDER,
+      arrange = function(ids, actx)
+        return filters.arrange(ids, actx)
+      end
+    })
+  else
+    log("the base has no inventory arrangers: tabs and sorting are off, only the marks work")
+  end
+  register_menus()
+  register_export()
+end
+
+local function on_mode_changed(mode, last)
+  ui.on_mode(mode)
+  if mode == 0 then
+    filters.on_window_closed()
+  end
+end
+
+-- A game started or loaded: drop the marks of gone items, take the saved tab
+local function on_first_update()
+  marks.cleanup()
+  filters.load_tab()
+end
+
+-- The level unloads: the window of the inventory takes the panel with itself
+local function on_actor_destroy()
+  ui.forget()
+end
+
+-- The engine calls it at the start or the load of a game
+function on_game_start()
+  RegisterScriptCallback("actor_menu_mode_changed", on_mode_changed)
+  RegisterScriptCallback("actor_on_first_update", on_first_update)
+  RegisterScriptCallback("actor_on_net_destroy", on_actor_destroy)
+  subscribed = true
+  -- addon_reload in a running game: actor_on_first_update has passed already - take the saved tab now and, when the
+  -- window of the inventory is open, show the panel (the mode of the window is kept by actor_menu.script)
+  if db.actor then
+    filters.load_tab()
+    local mode = actor_menu.get_mode()
+    if mode ~= 0 then
+      ui.on_mode(mode)
+    end
+  end
+end
+
+-- End of the Lua state or addon_reload: take back the subscriptions, the panel, the arranger and the lines of the
+-- menu (the base also takes them by the owner; the options and the export go with the addon)
+function on_unload(ctx)
+  if subscribed then
+    UnregisterScriptCallback("actor_menu_mode_changed", on_mode_changed)
+    UnregisterScriptCallback("actor_on_first_update", on_first_update)
+    UnregisterScriptCallback("actor_on_net_destroy", on_actor_destroy)
+    subscribed = false
+  end
+  ui.shutdown()
+  if type(addons.unregister_inventory_arranger) == "function" then
+    addons.unregister_inventory_arranger(filters.ARRANGER_ID)
+  end
+  for i = 1, #MENU_IDS do
+    addons.unregister_item_menu(MENU_IDS[i])
+  end
+  if level.present() then
+    -- the bags shown by the window are filled again without the arranger
+    reload()
+  end
+  filters.reset()
+  marks.reset()
+end

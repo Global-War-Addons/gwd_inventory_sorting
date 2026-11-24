@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Строки аддона gwd_inventory_sorting (русский). Те же id должны быть в text\eng\: отката на другой язык нет.
+  Подписи опций - ui_mm_<id опции>, подсказки - ui_mm_<id опции>_hint, названия пунктов списка - ui_mm_list_<id>_item_<значение>,
+  подпись вкладки - ui_mm_gwd_inventory_sorting. Короткие st_gwd_isort_tab_* - подписи кнопок панели (они узкие).
+-->
+<string_table>
+    <string id="ui_mm_gwd_inventory_sorting">
+        <text>Сортировка инвентаря</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_enabled">
+        <text>Сортировка и вкладки инвентаря</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_enabled_hint">
+        <text>Вкладки-фильтры под рюкзаком, режим сортировки, избранное сверху, хлам в конце. Пометки «хлам» и «избранное» ставятся в меню предмета (правый клик). Для вкладок и сортировки нужен движок с перезаливкой списков окна.</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_show_tabs">
+        <text>Показывать панель вкладок</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_show_tabs_hint">
+        <text>Панель вкладок под рюкзаком в окнах инвентаря, торговли и обыска. Если выключить, сортировка и пометки остаются, а вкладка «Все» действует всегда.</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_sort_mode">
+        <text>Сортировка по умолчанию</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_sort_mode_hint">
+        <text>Порядок предметов в рюкзаке: по типу, по весу (тяжёлые выше), по цене (дорогие выше) или по названию. Кнопкой на панели можно сменить на лету.</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_sort_mode_item_type">
+        <text>По типу</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_sort_mode_item_weight">
+        <text>По весу</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_sort_mode_item_cost">
+        <text>По цене</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_sort_mode_item_name">
+        <text>По названию</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_favorites_first">
+        <text>Избранное сверху</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_favorites_first_hint">
+        <text>Предметы с пометкой «избранное» идут в начале списка.</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_hide_junk">
+        <text>Прятать хлам совсем</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_hide_junk_hint">
+        <text>Выключено: хлам идёт в конец списка. Включено: хлам не показывается (он остаётся в рюкзаке), его видно на вкладке «Хлам».</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_remember_tab">
+        <text>Запоминать вкладку</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_remember_tab_hint">
+        <text>Окно открывается на той вкладке, на которой его закрыли (хранится в сейве). Выключено: всегда «Все».</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_weapon_tabs">
+        <text>Вкладки видов оружия</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_weapon_tabs_hint">
+        <text>Кнопки видов оружия сразу после вкладки «Оружие»: пистолеты, пистолеты-пулемёты, дробовики, автоматы, снайперские винтовки, тяжёлое, холодное, гранаты. Если выключить, панель становится прежней, а при сортировке по типу оружие не делится по видам.</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_mark_scope">
+        <text>Пометка действует на</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_mark_scope_hint">
+        <text>Предмет: помечается только выбранный предмет. Секция: помечаются все предметы такого же вида (например, все такие патроны).</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_mark_scope_item_item">
+        <text>Предмет</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_mark_scope_item_section">
+        <text>Все такие</text>
+    </string>
+    <string id="st_gwd_isort_tab_all">
+        <text>Все</text>
+    </string>
+    <string id="st_gwd_isort_tab_weapons">
+        <text>Оружие</text>
+    </string>
+    <string id="st_gwd_isort_tab_armor">
+        <text>Броня</text>
+    </string>
+    <string id="st_gwd_isort_tab_ammo">
+        <text>Патр.</text>
+    </string>
+    <string id="st_gwd_isort_tab_food">
+        <text>Еда</text>
+    </string>
+    <string id="st_gwd_isort_tab_medical">
+        <text>Мед.</text>
+    </string>
+    <string id="st_gwd_isort_tab_artefacts">
+        <text>Арт.</text>
+    </string>
+    <string id="st_gwd_isort_tab_misc">
+        <text>Прочее</text>
+    </string>
+    <string id="st_gwd_isort_tab_fav">
+        <text>Избр.</text>
+    </string>
+    <string id="st_gwd_isort_tab_junk">
+        <text>Хлам</text>
+    </string>
+    <string id="st_gwd_isort_sort_fmt">
+        <text>Сорт.: %s</text>
+    </string>
+    <string id="st_gwd_isort_mode_type">
+        <text>тип</text>
+    </string>
+    <string id="st_gwd_isort_mode_weight">
+        <text>вес</text>
+    </string>
+    <string id="st_gwd_isort_mode_cost">
+        <text>цена</text>
+    </string>
+    <string id="st_gwd_isort_mode_name">
+        <text>имя</text>
+    </string>
+    <string id="st_gwd_isort_mark_junk">
+        <text>Пометить как хлам</text>
+    </string>
+    <string id="st_gwd_isort_unmark_junk">
+        <text>Снять пометку «хлам»</text>
+    </string>
+    <string id="st_gwd_isort_mark_fav">
+        <text>Добавить в избранное</text>
+    </string>
+    <string id="st_gwd_isort_unmark_fav">
+        <text>Убрать из избранного</text>
+    </string>
+    <string id="st_gwd_isort_msg_junk_on">
+        <text>Хлам: %s</text>
+    </string>
+    <string id="st_gwd_isort_msg_junk_off">
+        <text>Не хлам: %s</text>
+    </string>
+    <string id="st_gwd_isort_msg_fav_on">
+        <text>В избранном: %s</text>
+    </string>
+    <string id="st_gwd_isort_msg_fav_off">
+        <text>Не в избранном: %s</text>
+    </string>
+    <!-- Tooltips of the icon buttons of the tab panel -->
+    <string id="st_gwd_isort_hint_all">
+        <text>Все предметы</text>
+    </string>
+    <string id="st_gwd_isort_hint_weapons">
+        <text>Оружие</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_pistol">
+        <text>Пистолеты</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_smg">
+        <text>Пистолеты-пулемёты</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_shotgun">
+        <text>Дробовики</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_rifle">
+        <text>Автоматы и штурмовые винтовки</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_sniper">
+        <text>Снайперские винтовки</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_heavy">
+        <text>Тяжёлое оружие и гранатомёты</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_melee">
+        <text>Холодное оружие</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_grenade">
+        <text>Гранаты и взрывчатка</text>
+    </string>
+    <string id="st_gwd_isort_hint_armor">
+        <text>Броня и шлемы</text>
+    </string>
+    <string id="st_gwd_isort_hint_ammo">
+        <text>Патроны</text>
+    </string>
+    <string id="st_gwd_isort_hint_food">
+        <text>Еда и питьё</text>
+    </string>
+    <string id="st_gwd_isort_hint_medical">
+        <text>Медицина</text>
+    </string>
+    <string id="st_gwd_isort_hint_artefacts">
+        <text>Артефакты</text>
+    </string>
+    <string id="st_gwd_isort_hint_misc">
+        <text>Прочее</text>
+    </string>
+    <string id="st_gwd_isort_hint_fav">
+        <text>Избранное</text>
+    </string>
+    <string id="st_gwd_isort_hint_junk">
+        <text>Хлам</text>
+    </string>
+    <string id="st_gwd_isort_hint_sort_type">
+        <text>Сортировка: по типу. Нажмите, чтобы сменить</text>
+    </string>
+    <string id="st_gwd_isort_hint_sort_weight">
+        <text>Сортировка: по весу. Нажмите, чтобы сменить</text>
+    </string>
+    <string id="st_gwd_isort_hint_sort_cost">
+        <text>Сортировка: по цене. Нажмите, чтобы сменить</text>
+    </string>
+    <string id="st_gwd_isort_hint_sort_name">
+        <text>Сортировка: по имени. Нажмите, чтобы сменить</text>
+    </string>
+</string_table>

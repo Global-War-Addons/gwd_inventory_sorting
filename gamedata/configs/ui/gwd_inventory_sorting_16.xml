@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The tab panel of the inventory window (gwd_inventory_sorting_ui.script): a vertical column of icon buttons, wide screen (16:9). The column stands in the gap between the slots of the actor and the bag of the actor menu
+  (the bag is at x=662, actor_menu_16.xml); the layout is 1024x768 stretched over the screen, so a button of 13x17
+  is a square on a 16:9 screen.
+  gwd_isort_panel sets the place and the size of the window; the buttons are relative to it. Eighteen tabs (the kinds of weapons right after "weapons"), then the button
+  of the sort mode: one button per mode at the same place, the script shows the one of the current mode.
+  Icons: textures\ui\gwd_isort\<name>_e / _h / _t / _d.dds (the engine adds the suffix of the state; _d - the current
+  tab, its button is disabled). hint - the string id of the tooltip.
+-->
+<w>
+	<gwd_isort_panel x="644" y="100" width="13" height="431" stretch="1">
+		<tab_all x="0" y="0" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_all">
+			<texture>ui\gwd_isort\tab_all</texture>
+		</tab_all>
+		<tab_weapons x="0" y="23" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_weapons">
+			<texture>ui\gwd_isort\tab_weapons</texture>
+		</tab_weapons>
+		<tab_w_pistol x="0" y="46" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_pistol">
+			<texture>ui\gwd_isort\tab_w_pistol</texture>
+		</tab_w_pistol>
+		<tab_w_smg x="0" y="69" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_smg">
+			<texture>ui\gwd_isort\tab_w_smg</texture>
+		</tab_w_smg>
+		<tab_w_shotgun x="0" y="92" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_shotgun">
+			<texture>ui\gwd_isort\tab_w_shotgun</texture>
+		</tab_w_shotgun>
+		<tab_w_rifle x="0" y="115" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_rifle">
+			<texture>ui\gwd_isort\tab_w_rifle</texture>
+		</tab_w_rifle>
+		<tab_w_sniper x="0" y="138" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_sniper">
+			<texture>ui\gwd_isort\tab_w_sniper</texture>
+		</tab_w_sniper>
+		<tab_w_heavy x="0" y="161" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_heavy">
+			<texture>ui\gwd_isort\tab_w_heavy</texture>
+		</tab_w_heavy>
+		<tab_w_melee x="0" y="184" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_melee">
+			<texture>ui\gwd_isort\tab_w_melee</texture>
+		</tab_w_melee>
+		<tab_w_grenade x="0" y="207" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_grenade">
+			<texture>ui\gwd_isort\tab_w_grenade</texture>
+		</tab_w_grenade>
+		<tab_armor x="0" y="230" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_armor">
+			<texture>ui\gwd_isort\tab_armor</texture>
+		</tab_armor>
+		<tab_ammo x="0" y="253" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_ammo">
+			<texture>ui\gwd_isort\tab_ammo</texture>
+		</tab_ammo>
+		<tab_food x="0" y="276" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_food">
+			<texture>ui\gwd_isort\tab_food</texture>
+		</tab_food>
+		<tab_medical x="0" y="299" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_medical">
+			<texture>ui\gwd_isort\tab_medical</texture>
+		</tab_medical>
+		<tab_artefacts x="0" y="322" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_artefacts">
+			<texture>ui\gwd_isort\tab_artefacts</texture>
+		</tab_artefacts>
+		<tab_misc x="0" y="345" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_misc">
+			<texture>ui\gwd_isort\tab_misc</texture>
+		</tab_misc>
+		<tab_fav x="0" y="368" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_fav">
+			<texture>ui\gwd_isort\tab_fav</texture>
+		</tab_fav>
+		<tab_junk x="0" y="391" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_junk">
+			<texture>ui\gwd_isort\tab_junk</texture>
+		</tab_junk>
+		<btn_sort_type x="0" y="414" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_sort_type">
+			<texture>ui\gwd_isort\sort_type</texture>
+		</btn_sort_type>
+		<btn_sort_weight x="0" y="414" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_sort_weight">
+			<texture>ui\gwd_isort\sort_weight</texture>
+		</btn_sort_weight>
+		<btn_sort_cost x="0" y="414" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_sort_cost">
+			<texture>ui\gwd_isort\sort_cost</texture>
+		</btn_sort_cost>
+		<btn_sort_name x="0" y="414" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_sort_name">
+			<texture>ui\gwd_isort\sort_name</texture>
+		</btn_sort_name>
+	</gwd_isort_panel>
+	<!-- The tab column of the partner list (trade, a corpse / box search): the same tabs without the sort button, in the
+	     gap between the partner bag and the middle frame. gwd_inventory_sorting_ui hides fav / junk in a trade. -->
+	<gwd_isort_partner x="363" y="100" width="13" height="408" stretch="1">
+		<tab_all x="0" y="0" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_all">
+			<texture>ui\gwd_isort\tab_all</texture>
+		</tab_all>
+		<tab_weapons x="0" y="23" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_weapons">
+			<texture>ui\gwd_isort\tab_weapons</texture>
+		</tab_weapons>
+		<tab_w_pistol x="0" y="46" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_pistol">
+			<texture>ui\gwd_isort\tab_w_pistol</texture>
+		</tab_w_pistol>
+		<tab_w_smg x="0" y="69" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_smg">
+			<texture>ui\gwd_isort\tab_w_smg</texture>
+		</tab_w_smg>
+		<tab_w_shotgun x="0" y="92" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_shotgun">
+			<texture>ui\gwd_isort\tab_w_shotgun</texture>
+		</tab_w_shotgun>
+		<tab_w_rifle x="0" y="115" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_rifle">
+			<texture>ui\gwd_isort\tab_w_rifle</texture>
+		</tab_w_rifle>
+		<tab_w_sniper x="0" y="138" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_sniper">
+			<texture>ui\gwd_isort\tab_w_sniper</texture>
+		</tab_w_sniper>
+		<tab_w_heavy x="0" y="161" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_heavy">
+			<texture>ui\gwd_isort\tab_w_heavy</texture>
+		</tab_w_heavy>
+		<tab_w_melee x="0" y="184" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_melee">
+			<texture>ui\gwd_isort\tab_w_melee</texture>
+		</tab_w_melee>
+		<tab_w_grenade x="0" y="207" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_w_grenade">
+			<texture>ui\gwd_isort\tab_w_grenade</texture>
+		</tab_w_grenade>
+		<tab_armor x="0" y="230" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_armor">
+			<texture>ui\gwd_isort\tab_armor</texture>
+		</tab_armor>
+		<tab_ammo x="0" y="253" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_ammo">
+			<texture>ui\gwd_isort\tab_ammo</texture>
+		</tab_ammo>
+		<tab_food x="0" y="276" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_food">
+			<texture>ui\gwd_isort\tab_food</texture>
+		</tab_food>
+		<tab_medical x="0" y="299" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_medical">
+			<texture>ui\gwd_isort\tab_medical</texture>
+		</tab_medical>
+		<tab_artefacts x="0" y="322" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_artefacts">
+			<texture>ui\gwd_isort\tab_artefacts</texture>
+		</tab_artefacts>
+		<tab_misc x="0" y="345" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_misc">
+			<texture>ui\gwd_isort\tab_misc</texture>
+		</tab_misc>
+		<tab_fav x="0" y="368" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_fav">
+			<texture>ui\gwd_isort\tab_fav</texture>
+		</tab_fav>
+		<tab_junk x="0" y="391" width="13" height="17" stretch="1" hint="st_gwd_isort_hint_junk">
+			<texture>ui\gwd_isort\tab_junk</texture>
+		</tab_junk>
+	</gwd_isort_partner>
+</w>

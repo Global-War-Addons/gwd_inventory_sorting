@@ -1,0 +1,243 @@
+-- gwd_inventory_sorting_marks - the marks "junk" and "favourite" of the items and the last tab (the save data).
+--
+-- The data lives in addons.state (one block of the addon in the save, format version 2):
+--   junk_ids / fav_ids  - [item id] = section of the item: a mark of one item, counts while the item of that id keeps that section;
+--   junk_sec / fav_sec  - [section]  = true: a mark of all the items of a section ("mark all such");
+--   keep_sec            - [section]  = true: "not junk" for a section that the config lists as junk by default;
+--   tab                 - the last tab of the panel.
+-- The default junk sections are in configs\gwd_inventory_sorting\defaults.ltx, [junk_sections].
+-- Priority (the most exact wins): a mark of the item, then a mark of its section, then the config.
+--
+-- The functions are also the API for other addons: addons.export("gwd_inventory_sorting", ...) in the main module
+-- (is_junk / is_fav take a game_object or an item id).
+-- Clean-up: the marks of items that no longer exist are dropped once per game load (cleanup()).
+-- Logs: utils.debug, lines start with [addon:gwd_inventory_sorting].
+
+ADDON_ID = "gwd_inventory_sorting"
+local INI_PATH = "gwd_inventory_sorting\\defaults.ltx"
+local DEFAULT_TAB = "all"
+
+local st = nil -- the save object of addons.state
+local fallback = nil -- the data when the state is not created (a failed on_load): the marks live until the end of the session
+local default_junk = nil -- [section] = true
+
+local function log(fmt, ...)
+  utils.debug("[addon:" .. ADDON_ID .. "] " .. fmt, ...)
+end
+
+local function default_data()
+  return {junk_ids = {}, fav_ids = {}, junk_sec = {}, fav_sec = {}, keep_sec = {}, tab = DEFAULT_TAB}
+end
+
+-- Called from on_load (the id of the addon is ctx.id)
+function init(addon_id)
+  st = addons.state(addon_id, {
+    version = 2,
+    default = default_data,
+    -- version 1 stored `true` for an item id: the section of that item is not known here (no level yet), so the marks
+    -- of single items are dropped; the marks of sections and the tab stay
+    migrate = function(from, saved, info)
+      if from < 2 then
+        saved.junk_ids = {}
+        saved.fav_ids = {}
+      end
+      return saved
+    end
+  })
+end
+
+-- The table of the data; a table of an older save may lack a field
+local function data()
+  local d
+  if st then
+    d = st:data()
+  else
+    if not fallback then
+      fallback = default_data()
+    end
+    d = fallback
+  end
+  d.junk_ids = d.junk_ids or {}
+  d.fav_ids = d.fav_ids or {}
+  d.junk_sec = d.junk_sec or {}
+  d.fav_sec = d.fav_sec or {}
+  d.keep_sec = d.keep_sec or {}
+  return d
+end
+
+function saved_tab()
+  return data().tab
+end
+
+function save_tab(id)
+  data().tab = id
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The default junk of the config
+------------------------------------------------------------------------------------------------------------------------
+
+local function default_junk_set()
+  if default_junk then
+    return default_junk
+  end
+  default_junk = {}
+  local ini = ini_file(INI_PATH)
+  if ini:section_exist("junk_sections") then
+    local n = ini:line_count("junk_sections")
+    for i = 0, n - 1 do
+      local ok, key, value = ini:r_line("junk_sections", i, "", "")
+      if ok and value ~= "false" and value ~= "0" then
+        default_junk[key] = true
+      end
+    end
+  end
+  return default_junk
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Questions (the arranger asks by id and section: no object lookups in the hot loop)
+------------------------------------------------------------------------------------------------------------------------
+
+function junk_of(id, sec)
+  local d = data()
+  -- a mark of an item is its section: an id taken by another item (the old one is gone) is not a mark
+  if d.junk_ids[id] == sec then
+    return true
+  end
+  if d.fav_ids[id] == sec or d.fav_sec[sec] then
+    return false
+  end
+  if d.junk_sec[sec] then
+    return true
+  end
+  if d.keep_sec[sec] then
+    return false
+  end
+  return default_junk_set()[sec] == true
+end
+
+function fav_of(id, sec)
+  local d = data()
+  if d.fav_ids[id] == sec then
+    return true
+  end
+  if d.junk_ids[id] == sec then
+    return false
+  end
+  return d.fav_sec[sec] == true
+end
+
+-- v - a game_object or an item id -> id, section | nil
+local function ident(v)
+  local obj = nil
+  if type(v) == "number" then
+    obj = level.object_by_id(v)
+    if not obj then
+      return nil
+    end
+  elseif v ~= nil and type(v.id) == "function" then
+    obj = v
+  else
+    return nil
+  end
+  return obj:id(), obj:section()
+end
+
+function is_junk(v)
+  local id, sec = ident(v)
+  if not id then
+    return false
+  end
+  return junk_of(id, sec)
+end
+
+function is_fav(v)
+  local id, sec = ident(v)
+  if not id then
+    return false
+  end
+  return fav_of(id, sec)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Changes
+------------------------------------------------------------------------------------------------------------------------
+
+-- scope: "item" (this item) or "section" (all items of the section); flag false drops the mark of both scopes
+function set_junk(v, flag, scope)
+  local id, sec = ident(v)
+  if not id then
+    return false
+  end
+  local d = data()
+  if flag then
+    if scope == "section" then
+      d.junk_sec[sec] = true
+      d.fav_sec[sec] = nil
+      d.keep_sec[sec] = nil
+      d.fav_ids[id] = nil
+    else
+      d.junk_ids[id] = sec
+      d.fav_ids[id] = nil
+    end
+  else
+    d.junk_ids[id] = nil
+    d.junk_sec[sec] = nil
+    if default_junk_set()[sec] then
+      d.keep_sec[sec] = true
+    end
+    if junk_of(id, sec) then
+      -- the item still counts as junk (a favourite section with a junk mark of another item): nothing more to drop
+      log("junk mark of %s (%d) could not be dropped completely", sec, id)
+    end
+  end
+  return true
+end
+
+function set_fav(v, flag, scope)
+  local id, sec = ident(v)
+  if not id then
+    return false
+  end
+  local d = data()
+  if flag then
+    if scope == "section" then
+      d.fav_sec[sec] = true
+      d.junk_sec[sec] = nil
+      d.junk_ids[id] = nil
+    else
+      d.fav_ids[id] = sec
+      d.junk_ids[id] = nil
+    end
+  else
+    d.fav_ids[id] = nil
+    d.fav_sec[sec] = nil
+  end
+  return true
+end
+
+-- Drops the marks of the items that are gone from the world (once per game load, actor_on_first_update)
+function cleanup()
+  local d = data()
+  local dropped = 0
+  for _, set in ipairs({d.junk_ids, d.fav_ids}) do
+    for id, sec in pairs(set) do
+      -- gone, or the id belongs to another item now (the section differs)
+      local se = type(id) == "number" and alife_object(id) or nil
+      if not se or se:section_name() ~= sec then
+        set[id] = nil
+        dropped = dropped + 1
+      end
+    end
+  end
+  if dropped > 0 then
+    log("cleanup: %d marks of gone items dropped", dropped)
+  end
+end
+
+-- addon_reload / the end of the Lua state: the save data stays in the base (addons.state)
+function reset()
+  default_junk = nil
+  fallback = nil
+end

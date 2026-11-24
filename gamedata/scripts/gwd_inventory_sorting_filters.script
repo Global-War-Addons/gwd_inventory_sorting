@@ -1,0 +1,326 @@
+-- gwd_inventory_sorting_filters - what the bags of the actor menu show and in what order.
+--
+-- The arranger of the addon (addons.register_inventory_arranger, see gwd_inventory_sorting_main) calls arrange() on every
+-- fill of a bag list: the tab (a category / favourites / junk) filters the items, the favourites go first, the junk goes
+-- last (or is hidden), the rest is sorted by the mode (type / weight / cost / name). The engine order (the size of a
+-- cell, then the section) is the last tie-breaker, so equal items stay as the engine had them.
+--
+-- Hot path: runs for every item of a bag on every fill - the category and the name are cached by section, no ini
+-- reads in the loop. Nothing is saved here (the marks and the last tab are in gwd_inventory_sorting_marks).
+-- Logs: utils.debug, lines start with [addon:gwd_inventory_sorting].
+
+ADDON_ID = "gwd_inventory_sorting"
+-- Options tab: the caption is the string ui_mm_<id of the tab>; values live in axr_options.ltx, section [<tab>]
+OPT_TAB = "gwd_inventory_sorting"
+
+-- The id of the arranger in the registry of the base
+ARRANGER_ID = "gwd_inventory_sorting_main"
+
+-- Tabs in the order of the panel; a tab that is not a category is "all", "fav" or "junk". The tabs w_* right after
+-- "weapons" are the kinds of weapons (weapon_tab_of): a part of the tab "weapons"
+TABS = {"all", "weapons", "w_pistol", "w_smg", "w_shotgun", "w_rifle", "w_sniper", "w_heavy", "w_melee", "w_grenade",
+  "armor", "ammo", "food", "medical", "artefacts", "misc", "fav", "junk"}
+WEAPON_TABS = {w_pistol = true, w_smg = true, w_shotgun = true, w_rifle = true, w_sniper = true, w_heavy = true,
+  w_melee = true, w_grenade = true}
+SORT_MODES = {"type", "weight", "cost", "name"}
+
+-- Defaults of the options (the id of an option is <addon id>_<name>)
+OPT = {
+  enabled = {default = true},
+  show_tabs = {default = true},
+  hide_junk = {default = false}, -- false: the junk goes to the end of the list; true: it is not shown at all
+  favorites_first = {default = true},
+  sort_mode = {default = "type"},
+  remember_tab = {default = true},
+  weapon_tabs = {default = true}, -- the buttons of the kinds of weapons right after "weapons"
+  mark_scope = {default = "item"} -- "item": a mark is for this item; "section": for all items of its section
+}
+
+-- Order of the categories in the "type" sort
+local CAT_RANK = {weapons = 1, armor = 2, ammo = 3, food = 4, medical = 5, artefacts = 6, misc = 7}
+-- Order of the kinds of weapons inside the weapons in the "type" sort
+local WEAPON_RANK = {w_pistol = 1, w_smg = 2, w_shotgun = 3, w_rifle = 4, w_sniper = 5, w_heavy = 6, w_melee = 7,
+  w_grenade = 8}
+
+local TAB_SET = {}
+for i = 1, #TABS do
+  TAB_SET[TABS[i]] = true
+end
+local SORT_SET = {}
+for i = 1, #SORT_MODES do
+  SORT_SET[SORT_MODES[i]] = true
+end
+
+local tab = "all" -- the current tab of the actor bag
+local partner_tab = "all" -- the current tab of the partner list (trade, a corpse / box search)
+local session_sort = nil -- the sort mode of the button when the option could not be written
+
+local cat_cache = {} -- [section] = category
+local kind_cache = {} -- [section] = the weapon tab (w_pistol ...) of a weapon
+local name_cache = {} -- [section] = translated name
+
+local function log(fmt, ...)
+  utils.debug("[addon:" .. ADDON_ID .. "] " .. fmt, ...)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Options
+------------------------------------------------------------------------------------------------------------------------
+
+function option_key(name)
+  return OPT_TAB .. ":" .. ADDON_ID .. "_" .. name
+end
+
+function opt(name)
+  local v = addons.options.get(option_key(name))
+  if v == nil then
+    return OPT[name].default
+  end
+  return v
+end
+
+function enabled()
+  return opt("enabled") and true or false
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The tab and the sort mode
+------------------------------------------------------------------------------------------------------------------------
+
+-- The weapon tabs (the option weapon_tabs): off - the panel has no buttons of the kinds of weapons
+function weapon_tabs_on()
+  return opt("weapon_tabs") and true or false
+end
+
+-- side: "partner" - the tab of the partner list (not saved), anything else - the tab of the actor bag. A tab of a kind
+-- of weapons with the option off (a saved one, or the option was turned off) is "weapons"
+function get_tab(side)
+  local t = side == "partner" and partner_tab or tab
+  if WEAPON_TABS[t] and not weapon_tabs_on() then
+    return "weapons"
+  end
+  return t
+end
+
+function set_tab(id, side)
+  if not TAB_SET[id] or (WEAPON_TABS[id] and not weapon_tabs_on()) then
+    return false
+  end
+  if side == "partner" then
+    partner_tab = id
+    return true
+  end
+  tab = id
+  if opt("remember_tab") then
+    gwd_inventory_sorting_marks.save_tab(id)
+  end
+  return true
+end
+
+-- The saved tab (a game was loaded) or "all"
+function load_tab()
+  local saved = gwd_inventory_sorting_marks.saved_tab()
+  if opt("remember_tab") and TAB_SET[saved] then
+    tab = saved
+  else
+    tab = "all"
+  end
+end
+
+-- The window closed: without "remember the tab" the next open starts from "all"
+function on_window_closed()
+  if not opt("remember_tab") then
+    tab = "all"
+  end
+  -- the partner changes from one window to the next: its list starts from "all"
+  partner_tab = "all"
+end
+
+function get_sort()
+  if session_sort then
+    return session_sort
+  end
+  local mode = opt("sort_mode")
+  if SORT_SET[mode] then
+    return mode
+  end
+  return OPT.sort_mode.default
+end
+
+-- The next mode after the current one (the button of the panel)
+function next_sort()
+  local current = get_sort()
+  local index = 1
+  for i = 1, #SORT_MODES do
+    if SORT_MODES[i] == current then
+      index = i
+    end
+  end
+  return SORT_MODES[index % #SORT_MODES + 1]
+end
+
+function set_sort(mode)
+  if not SORT_SET[mode] then
+    return
+  end
+  local ok = addons.options.set(option_key("sort_mode"), mode)
+  session_sort = (not ok) and mode or nil
+  log("sort mode: %s (written to the options: %s)", mode, tostring(ok and true or false))
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Categories and names (cached by section)
+------------------------------------------------------------------------------------------------------------------------
+
+-- The tab of a value of utils.item_category (the category of the base: the class of the item, then the
+-- debugger_category of its section). GW medkits, drugs and repair kits are of the class S_FOOD, so the class alone is
+-- not enough - that is why the base function is used. quest, addon, consumable and misc go to "misc"
+local BASE_TO_TAB = {
+  weapon = "weapons", grenade = "weapons", explosive = "weapons",
+  outfit = "armor", helmet = "armor",
+  ammo = "ammo", medical = "medical", food = "food", artefact = "artefacts"
+}
+
+function category_of(obj)
+  local sec = obj:section()
+  local cat = cat_cache[sec]
+  if not cat then
+    cat = BASE_TO_TAB[utils.item_category(obj) or "misc"] or "misc"
+    cat_cache[sec] = cat
+  end
+  return cat
+end
+
+-- The weapon tab of an item of the tab "weapons" (utils.item_kind of the base: the debugger_category of the section -
+-- melee, pistols, pps, shotguns, assault_rifle, sniper_rifle, heavy_rifle). A weapon without one of them (launchers,
+-- the base class only) goes to "heavy", a grenade and an explosive - to "grenade"
+local KIND_TO_WEAPON_TAB = {
+  pistol = "w_pistol", smg = "w_smg", shotgun = "w_shotgun", rifle = "w_rifle", sniper_rifle = "w_sniper",
+  heavy = "w_heavy", knife = "w_melee", grenade = "w_grenade", explosive = "w_grenade"
+}
+
+function weapon_tab_of(obj)
+  local sec = obj:section()
+  local t = kind_cache[sec]
+  if not t then
+    t = KIND_TO_WEAPON_TAB[utils.item_kind(obj) or ""] or "w_heavy"
+    kind_cache[sec] = t
+  end
+  return t
+end
+
+function item_name(sec)
+  local name = name_cache[sec]
+  if not name then
+    local id = system_ini():r_string_ex(sec, "inv_name")
+    name = game.translate_string(id or sec)
+    name_cache[sec] = name
+  end
+  return name
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The arranger
+------------------------------------------------------------------------------------------------------------------------
+
+local function cmp(a, b)
+  if a.g ~= b.g then
+    return a.g < b.g
+  end
+  if a.k ~= b.k then
+    return a.k < b.k
+  end
+  return a.i < b.i
+end
+
+-- ids - the ids of the items in the order of the engine; ctx - see gw_inventory_arrange. Returns the new array of the
+-- ids to show or nil (no change)
+function arrange(ids, ctx)
+  if not enabled() or ctx.mode == "upgrade" then
+    return nil
+  end
+  local marks = gwd_inventory_sorting_marks
+  local sort_mode = get_sort()
+  local fav_first = opt("favorites_first")
+  local hide_junk = opt("hide_junk")
+  -- the marks of the actor bag and of a corpse / a box; the goods of a trader are not marked
+  local use_marks = ctx.list == "actor_bag" or ctx.mode == "dead_body"
+  -- without the panel the tab stays "all" (a saved tab must not filter the list of a player who has no way to change it)
+  -- the partner list (a trader, a corpse, a box) has its own tab (the left column of the panel)
+  local current = "all"
+  if opt("show_tabs") then
+    current = get_tab(ctx.list == "partner_bag" and "partner" or "actor")
+  end
+  -- off: no weapon tabs, the "type" sort keeps the weapons in the order of the engine (as before the weapon tabs)
+  local weapon_tabs = weapon_tabs_on()
+
+  local recs = {}
+  for i = 1, #ids do
+    local id = ids[i]
+    local obj = level.object_by_id(id)
+    local cat = "misc"
+    local sec = nil
+    if obj then
+      cat = category_of(obj)
+      sec = obj:section()
+    end
+    local fav, junk = false, false
+    if use_marks and sec then
+      fav = marks.fav_of(id, sec)
+      junk = marks.junk_of(id, sec)
+    end
+
+    local keep = true
+    if current == "fav" then
+      keep = fav or not use_marks
+    elseif current == "junk" then
+      keep = junk or not use_marks
+    elseif WEAPON_TABS[current] then
+      keep = cat == "weapons" and obj ~= nil and weapon_tab_of(obj) == current
+    elseif current ~= "all" then
+      keep = cat == current
+    end
+    if keep and junk and hide_junk and current ~= "junk" then
+      keep = false
+    end
+
+    if keep then
+      -- the group: favourites first, the usual items, the junk last
+      local g = 2
+      if fav and fav_first then
+        g = 1
+      elseif junk and current ~= "junk" then
+        g = 3
+      end
+      local k
+      if sort_mode == "weight" then
+        k = obj and -obj:weight() or 0
+      elseif sort_mode == "cost" then
+        k = obj and -obj:cost() or 0
+      elseif sort_mode == "name" then
+        k = sec and item_name(sec) or ""
+      else
+        local wr = (cat == "weapons" and obj and weapon_tabs) and WEAPON_RANK[weapon_tab_of(obj)] or 0
+        k = CAT_RANK[cat] * 100 + wr
+      end
+      recs[#recs + 1] = {id = id, g = g, k = k, i = i}
+    end
+  end
+  table.sort(recs, cmp)
+
+  local result = {}
+  for i = 1, #recs do
+    result[i] = recs[i].id
+  end
+  return result
+end
+
+-- addon_reload / the end of the Lua state: the caches are rebuilt on the next use
+function reset()
+  cat_cache = {}
+  kind_cache = {}
+  name_cache = {}
+  session_sort = nil
+  tab = "all"
+  partner_tab = "all"
+end

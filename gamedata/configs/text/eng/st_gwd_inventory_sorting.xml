@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Strings of the gwd_inventory_sorting addon (English). The same ids must be in text\rus\: there is no fallback to another language.
+  Option captions - ui_mm_<option id>, hints - ui_mm_<option id>_hint, list item names - ui_mm_list_<id>_item_<value>,
+  the caption of the tab - ui_mm_gwd_inventory_sorting. The short st_gwd_isort_tab_* are the captions of the panel buttons (they are narrow).
+-->
+<string_table>
+    <string id="ui_mm_gwd_inventory_sorting">
+        <text>Inventory sorting</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_enabled">
+        <text>Inventory sorting and tabs</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_enabled_hint">
+        <text>Filter tabs under the backpack, a sort mode, favourites on top, junk at the end. The marks "junk" and "favourite" are set in the item menu (right click). Tabs and sorting need an engine that can fill the lists of the window again.</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_show_tabs">
+        <text>Show the tab panel</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_show_tabs_hint">
+        <text>The tab panel under the backpack in the inventory, trade and search windows. When off, sorting and marks stay and the "All" tab is always in effect.</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_sort_mode">
+        <text>Default sorting</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_sort_mode_hint">
+        <text>The order of the items in the backpack: by type, by weight (heavy first), by cost (expensive first) or by name. The button of the panel changes it on the fly.</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_sort_mode_item_type">
+        <text>By type</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_sort_mode_item_weight">
+        <text>By weight</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_sort_mode_item_cost">
+        <text>By cost</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_sort_mode_item_name">
+        <text>By name</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_favorites_first">
+        <text>Favourites first</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_favorites_first_hint">
+        <text>Items marked as favourites go to the start of the list.</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_hide_junk">
+        <text>Hide junk completely</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_hide_junk_hint">
+        <text>Off: junk goes to the end of the list. On: junk is not shown (it stays in the backpack); it is visible on the "Junk" tab.</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_remember_tab">
+        <text>Remember the tab</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_remember_tab_hint">
+        <text>The window opens on the tab it was closed on (kept in the save). Off: always "All".</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_weapon_tabs">
+        <text>Tabs of weapon kinds</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_weapon_tabs_hint">
+        <text>Buttons of the kinds of weapons right after the "Weapons" tab: pistols, SMGs, shotguns, assault rifles, sniper rifles, heavy, melee, grenades. When off, the panel is as before and the sort by type does not split the weapons by kind.</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_mark_scope">
+        <text>A mark applies to</text>
+    </string>
+    <string id="ui_mm_gwd_inventory_sorting_mark_scope_hint">
+        <text>Item: only the chosen item is marked. Section: all items of the same kind are marked (for example, all such ammo).</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_mark_scope_item_item">
+        <text>The item</text>
+    </string>
+    <string id="ui_mm_list_gwd_inventory_sorting_mark_scope_item_section">
+        <text>All such</text>
+    </string>
+    <string id="st_gwd_isort_tab_all">
+        <text>All</text>
+    </string>
+    <string id="st_gwd_isort_tab_weapons">
+        <text>Guns</text>
+    </string>
+    <string id="st_gwd_isort_tab_armor">
+        <text>Armor</text>
+    </string>
+    <string id="st_gwd_isort_tab_ammo">
+        <text>Ammo</text>
+    </string>
+    <string id="st_gwd_isort_tab_food">
+        <text>Food</text>
+    </string>
+    <string id="st_gwd_isort_tab_medical">
+        <text>Meds</text>
+    </string>
+    <string id="st_gwd_isort_tab_artefacts">
+        <text>Arts</text>
+    </string>
+    <string id="st_gwd_isort_tab_misc">
+        <text>Misc</text>
+    </string>
+    <string id="st_gwd_isort_tab_fav">
+        <text>Fav</text>
+    </string>
+    <string id="st_gwd_isort_tab_junk">
+        <text>Junk</text>
+    </string>
+    <string id="st_gwd_isort_sort_fmt">
+        <text>Sort: %s</text>
+    </string>
+    <string id="st_gwd_isort_mode_type">
+        <text>type</text>
+    </string>
+    <string id="st_gwd_isort_mode_weight">
+        <text>weight</text>
+    </string>
+    <string id="st_gwd_isort_mode_cost">
+        <text>cost</text>
+    </string>
+    <string id="st_gwd_isort_mode_name">
+        <text>name</text>
+    </string>
+    <string id="st_gwd_isort_mark_junk">
+        <text>Mark as junk</text>
+    </string>
+    <string id="st_gwd_isort_unmark_junk">
+        <text>Unmark junk</text>
+    </string>
+    <string id="st_gwd_isort_mark_fav">
+        <text>Add to favourites</text>
+    </string>
+    <string id="st_gwd_isort_unmark_fav">
+        <text>Remove from favourites</text>
+    </string>
+    <string id="st_gwd_isort_msg_junk_on">
+        <text>Junk: %s</text>
+    </string>
+    <string id="st_gwd_isort_msg_junk_off">
+        <text>Not junk: %s</text>
+    </string>
+    <string id="st_gwd_isort_msg_fav_on">
+        <text>Favourite: %s</text>
+    </string>
+    <string id="st_gwd_isort_msg_fav_off">
+        <text>Not a favourite: %s</text>
+    </string>
+    <!-- Tooltips of the icon buttons of the tab panel -->
+    <string id="st_gwd_isort_hint_all">
+        <text>All items</text>
+    </string>
+    <string id="st_gwd_isort_hint_weapons">
+        <text>Weapons</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_pistol">
+        <text>Pistols</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_smg">
+        <text>Submachine guns</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_shotgun">
+        <text>Shotguns</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_rifle">
+        <text>Assault rifles</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_sniper">
+        <text>Sniper rifles</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_heavy">
+        <text>Heavy weapons and launchers</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_melee">
+        <text>Melee weapons</text>
+    </string>
+    <string id="st_gwd_isort_hint_w_grenade">
+        <text>Grenades and explosives</text>
+    </string>
+    <string id="st_gwd_isort_hint_armor">
+        <text>Armour and helmets</text>
+    </string>
+    <string id="st_gwd_isort_hint_ammo">
+        <text>Ammo</text>
+    </string>
+    <string id="st_gwd_isort_hint_food">
+        <text>Food and drinks</text>
+    </string>
+    <string id="st_gwd_isort_hint_medical">
+        <text>Medical</text>
+    </string>
+    <string id="st_gwd_isort_hint_artefacts">
+        <text>Artefacts</text>
+    </string>
+    <string id="st_gwd_isort_hint_misc">
+        <text>Misc</text>
+    </string>
+    <string id="st_gwd_isort_hint_fav">
+        <text>Favorites</text>
+    </string>
+    <string id="st_gwd_isort_hint_junk">
+        <text>Junk</text>
+    </string>
+    <string id="st_gwd_isort_hint_sort_type">
+        <text>Sort: by type. Click to change</text>
+    </string>
+    <string id="st_gwd_isort_hint_sort_weight">
+        <text>Sort: by weight. Click to change</text>
+    </string>
+    <string id="st_gwd_isort_hint_sort_cost">
+        <text>Sort: by cost. Click to change</text>
+    </string>
+    <string id="st_gwd_isort_hint_sort_name">
+        <text>Sort: by name. Click to change</text>
+    </string>
+</string_table>
