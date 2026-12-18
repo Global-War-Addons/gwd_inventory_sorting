@@ -2,7 +2,7 @@
 ; Формат и поля: wiki/doc/plugins/manifest.md. Комментарий - от ";" или "//" до конца строки.
 ; План аддона: plans/addons_gwd_wave/spec.md (подраздел А4, папка воркспейса plans).
 ;
-; gwd_inventory_sorting - сортировка и вкладки инвентаря: вкладки-фильтры над рюкзаком (оружие, броня, патроны, еда,
+; gwd_inventory_sorting - сортировка и вкладки инвентаря: вкладки-фильтры рядом с рюкзаком (оружие, броня, патроны, еда,
 ; медицина, артефакты, прочее, избранное, хлам), режим сортировки (тип, вес, цена, имя), пометки «хлам» / «избранное»
 ; в меню предмета. Работает через реестр раскладки базы (addons.register_inventory_arranger) и перезаливку мешков
 ; (addons.inventory_reload) - нужен движок с CUIActorMenu:reload_lists, на старом движке работают только пометки.
@@ -10,7 +10,7 @@
 
 [addon]
 id       = gwd_inventory_sorting  ; = имя репо: a-z 0-9 _, до 64 символов; префикс gwd_ - аддоны команды
-version  = 0.1.0                  ; MAJOR.MINOR.PATCH; релиз этой версии - тег v0.1.0
+version  = 1.0.0                  ; MAJOR.MINOR.PATCH; релиз этой версии - тег v1.0.0
 type     = script                 ; content | graphics | audio | script | ui | localization | library | location
 api_min  = 0.1.0                  ; версия API аддонов, под которую написан КОД аддона
 game     = Global-War-Dev         ; релизы игры, для которых аддон: лаунчер ставит его только туда

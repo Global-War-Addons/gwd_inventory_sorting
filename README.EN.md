@@ -1,10 +1,16 @@
 Русский: [README.md](README.md)
 
+<img src="https://raw.githubusercontent.com/Global-War-Addons/gwd_inventory_sorting/main/catalog/icon.png" width="112" align="right" alt="Inventory Sorting">
+
 # gwd_inventory_sorting — "Inventory Sorting"
 
-A GlobalWar addon: filter tabs under the backpack (weapons and their kinds, armor, ammo, food, medical, artefacts, misc, favourites, junk),
-a sort mode (type / weight / cost / name), the marks "junk" and "favourite" in the item menu. Lua scripts, an XML layout, ltx
-and strings only; no files of the base are replaced or patched. Idea: Sorting Plus (ModDB), no code taken.
+**Global-War-Dev** · [Player guide](https://github.com/Global-War-Addons/gwd_inventory_sorting/blob/main/catalog/description.en.md) · [Latest release](https://github.com/Global-War-Addons/gwd_inventory_sorting/releases/latest)
+
+In the launcher, open **Addons → Catalog**, or download `gwd_inventory_sorting-<version>.zip` and install it from **Addons → Installed**.
+
+Filter your backpack, trade and loot lists by category. Sort by type, weight, price or name and mark items as favourites or junk.
+
+Inspired by Sorting Plus (ModDB). No code was reused.
 
 ## How to use
 
@@ -65,12 +71,9 @@ CUIActorMenu:reload_lists".
 
 ## Known limits
 
-- The place of the column (`x=684/644`, `y=100`) is taken from `actor_menu.xml` / `actor_menu_16.xml` of the base; check in the
-  game that it overlaps nothing and fix the coordinates in the XML (both files) if needed.
-- The panel is made once per level and hangs on the inventory window; on a level change the window takes it with itself.
+- The addon recreates its panels when you open the inventory or switch modes.
 - No hotkeys: the keys of the inventory window do not reach Lua key handlers.
 
 ## Checks
 
-`python GlobalWar/utils/eoc_suite/luacheck.py gamedata/scripts/*.script` - OK; XML - `xml.etree` parse. Not tried in the game
-(an engine with `reload_lists` is not built); the test plan is in the report of the developer.
+Tested in game.
