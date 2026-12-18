@@ -12,13 +12,13 @@
         <text>Inventory sorting and tabs</text>
     </string>
     <string id="ui_mm_gwd_inventory_sorting_enabled_hint">
-        <text>Filter tabs under the backpack, a sort mode, favourites on top, junk at the end. The marks "junk" and "favourite" are set in the item menu (right click). Tabs and sorting need an engine that can fill the lists of the window again.</text>
+        <text>Filter tabs next to the backpack, a sort mode, favourites on top, junk at the end. The marks "junk" and "favourite" are set in the item menu (right click). Tabs and sorting need an engine that can fill the lists of the window again.</text>
     </string>
     <string id="ui_mm_gwd_inventory_sorting_show_tabs">
         <text>Show the tab panel</text>
     </string>
     <string id="ui_mm_gwd_inventory_sorting_show_tabs_hint">
-        <text>The tab panel under the backpack in the inventory, trade and search windows. When off, sorting and marks stay and the "All" tab is always in effect.</text>
+        <text>The tab panel next to the backpack in the inventory, trade and search windows. When off, sorting and marks stay and the "All" tab is always in effect.</text>
     </string>
     <string id="ui_mm_gwd_inventory_sorting_sort_mode">
         <text>Default sorting</text>

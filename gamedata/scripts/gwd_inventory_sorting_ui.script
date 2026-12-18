@@ -168,8 +168,13 @@ end
 
 -- Takes the panels off the window of the inventory (the engine deletes them: SetAutoDelete). A panel is never kept
 -- between two opens: the UI reset of the engine (HUDManager) deletes and makes the window of the inventory again while
--- the actor lives, a kept reference would hang. The mode 0 comes before the window is deleted
+-- the actor lives, a kept reference would hang. The mode 0 comes before the window is deleted.
+-- Nothing to take - the window of the inventory is not touched at all: at the end of the Lua state in the main menu
+-- (a switch of the content) there is no game UI and no panels
 local function detach()
+  if not next(panels) then
+    return
+  end
   local menu = ActorMenu.get_actor_menu()
   for side, panel in pairs(panels) do
     if menu then
