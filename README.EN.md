@@ -1,6 +1,6 @@
 Русский: [README.md](README.md)
 
-<img src="https://raw.githubusercontent.com/Global-War-Addons/gwd_inventory_sorting/main/catalog/icon.png" width="112" align="right" alt="Inventory Sorting">
+<img src="https://raw.githubusercontent.com/Global-War-Addons/gwd_inventory_sorting/main/catalog/icon.webp" width="112" align="right" alt="Inventory Sorting">
 
 # gwd_inventory_sorting — "Inventory Sorting"
 
